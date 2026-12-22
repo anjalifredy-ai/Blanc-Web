@@ -7,6 +7,7 @@ import ScrollProgress from "./components/ScrollProgress";
 import LauncherMock from "./components/LauncherMock";
 import BotDemo from "./components/BotDemo";
 import ModMock from "./components/ModMock";
+import StoreStudio from "./components/StoreStudio";
 import { BENTO, DEVS, FAQ, FEATURES, GITHUB_URL, PAGES, RELEASES_URL, REPO, RENDERERS, ROADMAP, type Page } from "./data";
 
 type Release = { tag: string; date: string; apk?: string; notes: string };
@@ -339,20 +340,13 @@ function Developers() {
 }
 
 function Store() {
-  const slots = useMemo(() => Array.from({ length: 6 }), []);
   return (
     <section className="wrap section page">
-      <h1 className="h1">Store</h1>
-      <p className="lead">Capes, cosmetics and more. Something big is coming.</p>
-      <div className="grid3">
-        {slots.map((_, i) => (
-          <div className="card locked" key={i}>
-            <div className="lock">🔒</div>
-            <h3>Coming soon</h3>
-            <p>New drop in progress.</p>
-          </div>
-        ))}
-      </div>
+      <div className="eyebrow">Blanc Store</div>
+      <h1 className="h1">Cosmetics that <span className="grad">move</span></h1>
+      <p className="lead">Animated capes, wings, head gear, chest pieces, skins and emotes. Tap anything to try it on, and hover a card to see it move.</p>
+      <div className="notice"><b>Preview.</b> Buying and in-game support open when the Store launches. Heart your favourites to save a wishlist on this device.</div>
+      <StoreStudio />
       <AdSlot />
     </section>
   );
