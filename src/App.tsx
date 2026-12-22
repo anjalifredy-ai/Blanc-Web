@@ -2,7 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import Starfield from "./components/Starfield";
 import AdSlot from "./components/AdSlot";
 import Reveal from "./components/Reveal";
-import { DEVS, FAQ, FEATURES, GITHUB_URL, PAGES, RELEASES_URL, REPO, type Page } from "./data";
+import Spotlight from "./components/Spotlight";
+import ScrollProgress from "./components/ScrollProgress";
+import LauncherMock from "./components/LauncherMock";
+import BotDemo from "./components/BotDemo";
+import ModMock from "./components/ModMock";
+import { BENTO, DEVS, FAQ, FEATURES, GITHUB_URL, PAGES, RELEASES_URL, REPO, RENDERERS, ROADMAP, type Page } from "./data";
 
 type Release = { tag: string; date: string; apk?: string; notes: string };
 
@@ -80,57 +85,140 @@ function Nav({ page, go }: { page: Page; go: (p: Page) => void }) {
   );
 }
 
+const MARQUEE = ["Fabric", "Vanilla", "Forge", "OptiFine", "Rust Edition", "AI bots", "Voice chat", "Mod manager", "Shaders", "Resource packs", "MobileGlues", "LTW", "Zink", "120 Hz", "Always free"];
+
+function Marquee() {
+  const row = [...MARQUEE, ...MARQUEE];
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div className="marquee-track">{row.map((m, i) => <span key={i}>{m}<i>✦</i></span>)}</div>
+    </div>
+  );
+}
+
+function Bento() {
+  return (
+    <div className="bento">
+      {BENTO.map((f, i) => (
+        <Reveal key={f.id} delay={(i % 3) * 70}>
+          <Spotlight className={`bento-card ${f.size}`}>
+            <div className="ico">{f.icon}</div>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </Spotlight>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
+function Roadmap() {
+  const label = { done: "Shipped", now: "In progress", next: "Up next" } as const;
+  return (
+    <div className="roadmap">
+      {ROADMAP.map((r, i) => (
+        <Reveal key={r.title} delay={i * 60}>
+          <div className={`rm rm-${r.stage}`}>
+            <span className="rm-tag">{label[r.stage]}</span>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </div>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
+
 function Home({ go }: { go: (p: Page) => void }) {
   return (
     <>
-      <section className="hero wrap">
-        <div className="pill"><i /> Blanc Launcher is live</div>
-        <h1>Minecraft, <span className="grad">built different.</span></h1>
-        <p className="lead">Blanc Studios makes a premium Minecraft launcher with AI bots that talk, build and fight like real players.</p>
-        <div className="cta">
-          <button className="btn primary" onClick={() => go("download")}>Download launcher</button>
-          <button className="btn ghost" onClick={() => go("features")}>See features</button>
+      <section className="hero2 wrap">
+        <div className="hero2-text">
+          <div className="pill"><i /> Blanc Launcher is live</div>
+          <h1>Minecraft, <span className="grad">built different.</span></h1>
+          <p className="lead">A premium launcher for Android with AI bots that talk, build and fight like real players. Always free.</p>
+          <div className="cta left">
+            <button className="btn primary big" onClick={() => go("download")}>Download launcher</button>
+            <button className="btn ghost big" onClick={() => go("features")}>Explore features</button>
+          </div>
+          <div className="trust"><span>✓ Free forever</span><span>✓ Open source</span><span>✓ Fabric 1.21.11 bots</span></div>
         </div>
+        <LauncherMock />
+      </section>
+
+      <Marquee />
+
+      <section className="wrap">
         <div className="stats">
           <div><b><Counter to={8} /></b><span>AI bots per world</span></div>
           <div><b>1.<Counter to={21} />.<Counter to={11} /></b><span>Bot-ready version</span></div>
-          <div><b><Counter to={3} /></b><span>Bot languages</span></div>
+          <div><b><Counter to={7} /></b><span>Fight styles</span></div>
           <div><b>0₹</b><span>Always free</span></div>
         </div>
       </section>
 
+      <section className="wrap section">
+        <Reveal><div className="eyebrow">Features</div><h2>Everything you need, nothing you don't</h2></Reveal>
+        <Bento />
+        <div className="center"><button className="btn ghost" onClick={() => go("features")}>All features →</button></div>
+      </section>
+
       <div className="wrap"><AdSlot /></div>
 
+      <section className="wrap section split">
+        <Reveal>
+          <div>
+            <div className="eyebrow">AI bots</div>
+            <h2>Bots that feel human</h2>
+            <p className="sub">They chop wood, craft tools, build a house and duel with human-like aim, strafing and crits. Say a bot's name in chat and it answers in Hindi, Hinglish or English.</p>
+            <ul className="ticks">
+              <li>Up to 8 bots, each with its own voice</li>
+              <li>Emotion in speech: happy, angry, in pain, smug</li>
+              <li>Mic button to talk to them in-game</li>
+              <li>Works on Fabric 1.21.11 today</li>
+            </ul>
+          </div>
+        </Reveal>
+        <Reveal delay={120}><BotDemo /></Reveal>
+      </section>
+
+      <section className="wrap section split rev">
+        <Reveal delay={120}><ModMock /></Reveal>
+        <Reveal>
+          <div>
+            <div className="eyebrow">Mod manager</div>
+            <h2>Your mods, under control</h2>
+            <p className="sub">See every mod, resource pack and shader of your instance. Switch them on or off with one tap, delete what you don't need, or browse for more. Try the toggles.</p>
+            <ul className="ticks">
+              <li>Enable or disable without deleting</li>
+              <li>Reads real mod names and versions</li>
+              <li>Browse and INSTALL from inside the launcher</li>
+            </ul>
+          </div>
+        </Reveal>
+      </section>
+
       <section className="wrap section">
-        <Reveal><h2>Everything in one launcher</h2></Reveal>
-        <div className="grid3">
-          {FEATURES.slice(0, 3).map((f, i) => (
-            <Reveal key={f.title} delay={i * 90}>
-              <div className="card"><div className="ico">{f.icon}</div><h3>{f.title}</h3><p>{f.text}</p></div>
-            </Reveal>
+        <Reveal><div className="eyebrow">Performance</div><h2>Pick the renderer your phone loves</h2>
+          <p className="sub center-t">Every GPU is different. Blanc lets you switch renderers in a tap.</p></Reveal>
+        <div className="rend">
+          {RENDERERS.map((r, i) => (
+            <Reveal key={r.name} delay={i * 70}><Spotlight className="rend-card"><b>{r.name}</b><span>{r.note}</span></Spotlight></Reveal>
           ))}
         </div>
-        <div className="center"><button className="btn ghost" onClick={() => go("features")}>All features →</button></div>
+      </section>
+
+      <section className="wrap section">
+        <Reveal><div className="eyebrow">Roadmap</div><h2>What we've shipped and what's next</h2></Reveal>
+        <Roadmap />
       </section>
 
       <section className="wrap section">
         <Reveal>
-          <div className="showcase">
-            <div>
-              <h2>Bots that feel human</h2>
-              <p>They gather wood, craft tools, build a house, duel with real PvP and talk with emotion in their own voice. Say a name in chat and they answer.</p>
-              <ul className="ticks">
-                <li>Sword, mace, spear, axe, crystal and nethpot styles</li>
-                <li>Hindi, Hinglish and English chat</li>
-                <li>Mic button to talk to them in-game</li>
-              </ul>
-            </div>
-            <div className="chatdemo" aria-hidden="true">
-              <div className="msg a"><b>Rahul</b> bhai ghar ban gaya, aa ja andar 😎</div>
-              <div className="msg b"><b>You</b> duel karega?</div>
-              <div className="msg a"><b>Rahul</b> chal aaja, mace nikal raha hu!</div>
-              <div className="msg a"><b>Aman</b> pehle shield utha lena 😂</div>
-            </div>
+          <div className="band">
+            <h2>Ready to play different?</h2>
+            <p>Download Blanc Launcher and drop bots into your world in minutes.</p>
+            <div className="cta"><button className="btn primary big" onClick={() => go("download")}>Download now</button></div>
           </div>
         </Reveal>
       </section>
@@ -168,16 +256,21 @@ function Download() {
 function Features() {
   return (
     <section className="wrap section page">
-      <h1 className="h1">Features</h1>
-      <p className="lead">Made for people who actually play.</p>
+      <div className="eyebrow">Features</div>
+      <h1 className="h1">Built for people who actually play</h1>
+      <p className="lead">Every part of Blanc is designed to be fast, clean and fun.</p>
+      <Bento />
+      <AdSlot />
+      <h2 className="h2">And a lot more</h2>
       <div className="grid3">
         {FEATURES.map((f, i) => (
           <Reveal key={f.title} delay={(i % 3) * 80}>
-            <div className="card"><div className="ico">{f.icon}</div><h3>{f.title}</h3><p>{f.text}</p></div>
+            <Spotlight className="card"><div className="ico">{f.icon}</div><h3>{f.title}</h3><p>{f.text}</p></Spotlight>
           </Reveal>
         ))}
       </div>
-      <AdSlot />
+      <h2 className="h2">Roadmap</h2>
+      <Roadmap />
     </section>
   );
 }
@@ -276,9 +369,10 @@ export default function App() {
   const go = (p: Page) => { window.location.hash = `#/${p}`; setPage(p); };
   return (
     <>
+      <ScrollProgress />
       <div className="bg"><Starfield /><div className="glow g1" /><div className="glow g2" /></div>
       <Nav page={page} go={go} />
-      <main>
+      <main key={page} className="pagefade">
         {page === "home" && <Home go={go} />}
         {page === "download" && <Download />}
         {page === "features" && <Features />}
