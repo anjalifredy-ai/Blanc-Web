@@ -9,6 +9,7 @@ let scriptAdded = false;
 function ensureScript() {
   if (scriptAdded || !CLIENT) return;
   scriptAdded = true;
+  if (document.querySelector('script[src*="adsbygoogle.js"]')) return; // already in index.html
   const s = document.createElement("script");
   s.async = true; s.crossOrigin = "anonymous";
   s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`;
@@ -24,6 +25,8 @@ export default function AdSlot({ variant = "banner" }: { variant?: "banner" | "s
     pushed.current = true;
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* blocked by an ad blocker */ }
   }, []);
+  // Client id but no slot id yet: Google's Auto ads place ads themselves, so show no empty box.
+  if (CLIENT && !SLOT) return null;
   return (
     <div className={`ad ad-${variant}`}>
       <span className="ad-label">Advertisement</span>
