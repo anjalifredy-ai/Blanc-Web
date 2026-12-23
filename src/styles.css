@@ -191,3 +191,53 @@ a{color:#a5b4fc;text-decoration:none}
 .eq-tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;background:var(--g);color:#04210f;padding:3px 8px;border-radius:99px;z-index:2}
 .soon{position:absolute;bottom:10px;right:10px;font-size:10px;color:#8f96ad;border:1px solid var(--edge);padding:2px 8px;border-radius:99px;background:rgba(10,12,19,.8)}
 @media(max-width:860px){.studio{grid-template-columns:1fr}.stage{position:static}.stage-view{height:340px}.items{grid-template-columns:repeat(2,1fr)}.item-canvas{height:160px}}
+
+/* ---------- store v2 ---------- */
+.cartbtn{position:relative;margin-left:auto;margin-right:8px;font-size:20px;padding:6px 10px;border-radius:10px;color:#fff}
+.cartbtn b{position:absolute;top:-2px;right:-2px;background:var(--g);color:#04210f;font:700 11px Inter;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.nav-in .links{margin-left:auto}
+.shop-bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.search{flex:1;min-width:160px;background:#12151f;border:1px solid var(--edge);border-radius:12px;padding:12px 14px;color:#fff;font:15px Inter}
+.sortsel{background:#12151f;border:1px solid var(--edge);border-radius:12px;padding:12px;color:#fff;font:14px Inter}
+.small{font-size:13px}.muted{color:var(--mut)}
+.price{font:700 26px "Space Grotesk";color:#fff;display:inline-block}.price sup{font-size:.55em;vertical-align:.6em;margin-right:2px}
+.pcard .item-info{gap:3px}.pcard .price{font-size:20px;margin-top:4px}
+.pcard-actions{display:flex;gap:6px;padding:0 12px 12px;align-items:center}
+.btn.atc{background:linear-gradient(180deg,#ffd45e,#f2b21d);color:#1a1200;box-shadow:none;border-radius:99px}
+.btn.atc:disabled{opacity:.6;cursor:default}.btn.atc.sm{padding:8px 14px;font-size:13px;flex:1}
+.btn.buy{background:linear-gradient(180deg,#ffb04d,#f27a1d);color:#1a0b00;border-radius:99px;width:100%;box-shadow:none}
+.btn.buy:disabled{opacity:.5;cursor:default}.btn.wide{width:100%;border-radius:99px;margin-top:8px}
+.own-tag{font-size:12px;font-weight:700;color:var(--g);padding:8px 4px}
+.crumbs{font-size:13px;color:var(--mut);margin-bottom:16px}.crumbs a{color:#a5b4fc}.crumbs b{color:#fff;font-weight:500}
+.pdp{display:grid;grid-template-columns:minmax(300px,1.1fr) 1.1fr minmax(240px,.7fr);gap:24px;align-items:start}
+.pdp-gallery{display:grid;grid-template-columns:72px 1fr;gap:12px}
+.pdp-thumbs{display:grid;gap:8px;align-content:start}
+.pdp-thumbs button{all:unset;cursor:pointer;border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:#10131d;text-align:center;display:block}
+.pdp-thumbs button.on{border-color:#ff9d3a;box-shadow:0 0 0 1px #ff9d3a}
+.pdp-thumbs .thumb{height:72px}.pdp-thumbs small{display:block;font-size:10px;color:var(--mut);padding-bottom:4px}
+.pdp-stage{border:1px solid var(--edge);border-radius:20px;background:radial-gradient(ellipse at 50% 35%,rgba(124,58,237,.3),transparent 65%),#0e1019;overflow:hidden}
+.pdp-canvas{height:min(62vh,520px)}
+.pdp-info h1{font-size:clamp(26px,3.4vw,38px);margin:8px 0 4px;letter-spacing:-.02em}
+.pdp-info hr{border:0;border-top:1px solid var(--edge);margin:16px 0}
+.pdp-info h3{margin:18px 0 8px}.pdp-price{display:flex;align-items:baseline;gap:12px}.pdp-price small{color:var(--mut)}
+.rar-pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:#1a1f30}
+.rar-pill.r-common{color:#9aa3b8}.rar-pill.r-rare{color:#6aa8ff}.rar-pill.r-epic{color:#b48cff}.rar-pill.r-legendary{color:#ffcf5a}
+.spec{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}.spec th{width:34%;text-align:left;color:var(--mut);font-weight:500;padding:9px 0;border-top:1px solid var(--edge)}.spec td{padding:9px 0;border-top:1px solid var(--edge)}
+.buybox{position:sticky;top:84px;border:1px solid #2b3047;border-radius:18px;background:rgba(18,21,31,.92);padding:20px;display:grid;gap:12px}
+.buybox .deliv{font-size:13px;color:#cfd3ee;margin:0}.owned{background:rgba(30,215,96,.14);color:var(--g);padding:12px;border-radius:12px;font-weight:600;text-align:center}
+.secure{list-style:none;padding:0;display:grid;gap:6px;color:var(--mut);font-size:13px;margin-top:4px}
+.rowscroll{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.cartgrid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.cartlist{display:grid;gap:10px}.cartrow{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;border:1px solid var(--edge);border-radius:16px;padding:10px;background:rgba(18,21,31,.8)}
+.cart-ico{all:unset;cursor:pointer;display:block;border-radius:12px;overflow:hidden;background:#10131d;height:84px}.cart-ico .thumb{height:84px}
+.cart-t{display:grid;gap:4px;justify-items:start}.cart-t small{color:var(--mut)}
+.link{background:none;border:0;color:#a5b4fc;cursor:pointer;font:13px Inter;padding:0;justify-self:start}
+.empty{text-align:center;display:grid;gap:12px;justify-items:center;padding:40px}
+.agree{display:flex;gap:8px;font-size:13px;color:#cfd3ee;align-items:flex-start}.err{color:#ff8a8a;font-size:14px;margin:0}
+.codebox{display:grid;gap:14px;justify-items:center;margin:20px 0}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;width:100%}
+.words span{display:flex;align-items:center;gap:8px;background:#12151f;border:1px solid #3a3470;border-radius:12px;padding:10px 12px;font:600 16px "Space Grotesk"}
+.words em{font:600 11px Inter;color:var(--mut);font-style:normal;min-width:16px}
+.success{width:72px;height:72px;border-radius:50%;background:var(--g);color:#04210f;font:700 38px "Space Grotesk";display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 0 40px rgba(30,215,96,.5)}
+.order{margin-bottom:14px}.order h3{margin:4px 0 0}
+@media(max-width:980px){.pdp{grid-template-columns:1fr}.buybox{position:static}.cartgrid{grid-template-columns:1fr}.pdp-gallery{grid-template-columns:1fr}.pdp-thumbs{grid-template-columns:repeat(3,72px);order:2}}

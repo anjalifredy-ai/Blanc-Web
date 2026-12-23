@@ -1,61 +1,42 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Avatar from "./Avatar";
-import { CATS, ITEMS, byCat, type Cat, type Item, type Loadout } from "../store/catalog";
+import { ProductCard } from "../pages/StorePages";
+import { CATS, ITEMS, SLOT_OF, byCat, findItem, type Cat, type Item, type Loadout, type SlotKey } from "../store/catalog";
+import { priceInr } from "../store/prices";
+import type { Page } from "../data";
 
 const BASE: Loadout = { skin: "classic" };
-const WISH_KEY = "blanc-wish";
+type Sort = "featured" | "low" | "high";
+const RANK = { common: 0, rare: 1, epic: 2, legendary: 3 } as const;
 
-function loadWish(): string[] {
-  try { const v = JSON.parse(localStorage.getItem(WISH_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
-}
-
-function previewFor(i: Item): Loadout {
-  switch (i.cat) {
-    case "skins": return { skin: i.id };
-    case "capes": return { skin: "classic", cape: i.id, back: true };
-    case "wings": return { skin: "classic", wings: i.id, back: true };
-    case "head": return { skin: "classic", head: i.id };
-    case "chest": return { skin: "classic", chest: i.id };
-    default: return { skin: "classic", emote: i.id };
-  }
-}
-
-export default function StoreStudio() {
-  const [cat, setCat] = useState<Cat>("capes");
+export default function StoreStudio({ go }: { go: (p: Page, param?: string) => void }) {
+  const [cat, setCat] = useState<Cat | "all">("all");
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState<Sort>("featured");
   const [L, setL] = useState<Loadout>({ skin: "ronin", cape: "aurora", back: true });
-  const [wish, setWish] = useState<string[]>([]);
-  useEffect(() => { setWish(loadWish()); }, []);
-
-  const toggleWish = (id: string) => {
-    const next = wish.includes(id) ? wish.filter((x) => x !== id) : [...wish, id];
-    setWish(next);
-    try { localStorage.setItem(WISH_KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
-  };
 
   const equip = (i: Item) => {
     setL((cur) => {
-      switch (i.cat) {
-        case "skins": return { ...cur, skin: i.id, back: false };
-        case "capes": return { ...cur, cape: cur.cape === i.id ? undefined : i.id, back: true };
-        case "wings": return { ...cur, wings: cur.wings === i.id ? undefined : i.id, back: true };
-        case "head": return { ...cur, head: cur.head === i.id ? undefined : i.id, back: false };
-        case "chest": return { ...cur, chest: cur.chest === i.id ? undefined : i.id, back: false };
-        default: return { ...cur, emote: cur.emote === i.id ? undefined : i.id, back: false };
-      }
+      if (i.cat === "skins") return { ...cur, skin: i.id, back: false };
+      const key: SlotKey = SLOT_OF[i.cat];
+      const back = i.cat === "capes" || i.cat === "wings" || i.cat === "pack";
+      return { ...cur, [key]: cur[key] === i.id ? undefined : i.id, back };
     });
   };
-
   const surprise = () => {
     const pick = (c: Cat): string => { const a = byCat(c); return a[Math.floor(Math.random() * a.length)].id; };
-    setL({ skin: pick("skins"), cape: pick("capes"), wings: Math.random() > 0.5 ? pick("wings") : undefined, head: pick("head"), chest: pick("chest"), emote: pick("emotes"), back: false });
+    setL({ skin: pick("skins"), cape: pick("capes"), wings: Math.random() > 0.5 ? pick("wings") : undefined, head: pick("head"), chest: pick("chest"), hand: pick("hand"), pet: pick("pets"), emote: pick("emotes"), back: false });
   };
-
-  const isOn = (i: Item) => (i.cat === "skins" ? L.skin === i.id : L[i.cat === "emotes" ? "emote" : (i.cat as "cape" | "wings" | "head" | "chest")] === i.id);
-  const name = (id?: string) => ITEMS.find((x) => x.id === id)?.name;
+  const name = (id?: string) => findItem(id ?? "")?.name;
   const slots: { label: string; id?: string }[] = [
-    { label: "Skin", id: L.skin }, { label: "Cape", id: L.cape }, { label: "Wings", id: L.wings },
-    { label: "Head", id: L.head }, { label: "Chest", id: L.chest }, { label: "Emote", id: L.emote },
+    { label: "Skin", id: L.skin }, { label: "Cape", id: L.cape }, { label: "Wings", id: L.wings }, { label: "Hat", id: L.head }, { label: "Chest", id: L.chest },
+    { label: "Hand", id: L.hand }, { label: "Back", id: L.pack }, { label: "Pet", id: L.pet }, { label: "Emote", id: L.emote },
   ];
+
+  let list = ITEMS.filter((i) => (cat === "all" || i.cat === cat) && (!q.trim() || (i.name + " " + i.desc + " " + i.rarity).toLowerCase().includes(q.trim().toLowerCase())));
+  if (sort === "low") list = [...list].sort((a, b) => priceInr(a) - priceInr(b));
+  if (sort === "high") list = [...list].sort((a, b) => priceInr(b) - priceInr(a));
+  if (sort === "featured") list = [...list].sort((a, b) => RANK[b.rarity] - RANK[a.rarity]);
 
   return (
     <div className="studio">
@@ -76,25 +57,19 @@ export default function StoreStudio() {
       </div>
 
       <div className="shop">
+        <div className="shop-bar">
+          <input className="search" placeholder="Search cosmetics…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select className="sortsel" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort">
+            <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+          </select>
+        </div>
         <div className="cats">
+          <button className={cat === "all" ? "on" : ""} onClick={() => setCat("all")}>All</button>
           {CATS.map((c) => <button key={c.id} className={c.id === cat ? "on" : ""} onClick={() => setCat(c.id)}><span>{c.icon}</span>{c.label}</button>)}
         </div>
+        <p className="muted small">{list.length} item{list.length === 1 ? "" : "s"}</p>
         <div className="items">
-          {byCat(cat).map((i) => (
-            <div key={i.id} className={`item r-${i.rarity}${isOn(i) ? " eq" : ""}`}>
-              <button className="item-hit" onClick={() => equip(i)} aria-label={`Try ${i.name}`}>
-                <Avatar L={previewFor(i)} className="item-canvas" />
-                <div className="item-info">
-                  <span className="rar">{i.rarity}</span>
-                  <b>{i.name}</b>
-                  <small>{i.desc}</small>
-                </div>
-              </button>
-              <button className={`heart${wish.includes(i.id) ? " on" : ""}`} aria-label="Wishlist" onClick={() => toggleWish(i.id)}>♥</button>
-              {isOn(i) && <span className="eq-tag">Equipped</span>}
-              <span className="soon">Soon</span>
-            </div>
-          ))}
+          {list.map((i) => <ProductCard key={i.id} item={i} go={go} onTry={() => equip(i)} />)}
         </div>
       </div>
     </div>

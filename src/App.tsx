@@ -8,13 +8,18 @@ import LauncherMock from "./components/LauncherMock";
 import BotDemo from "./components/BotDemo";
 import ModMock from "./components/ModMock";
 import StoreStudio from "./components/StoreStudio";
+import { CartPage, CheckoutPage, ItemPage, OrdersPage, SuccessPage } from "./pages/StorePages";
+import { CartProvider, useCart } from "./store/cart";
 import { BENTO, DEVS, FAQ, FEATURES, GITHUB_URL, PAGES, RELEASES_URL, REPO, RENDERERS, ROADMAP, type Page } from "./data";
 
 type Release = { tag: string; date: string; apk?: string; notes: string };
 
-const pageFromHash = (): Page => {
-  const h = window.location.hash.replace("#/", "").replace("#", "");
-  return (PAGES.find((p) => p.id === h)?.id ?? "home") as Page;
+const EXTRA: Page[] = ["item", "cart", "checkout", "success", "orders"];
+const pageFromHash = (): { page: Page; param?: string } => {
+  const [h, ...rest] = window.location.hash.replace("#/", "").replace("#", "").split("/");
+  const param = rest.join("/") || undefined;
+  if (EXTRA.includes(h as Page)) return { page: h as Page, param };
+  return { page: (PAGES.find((p) => p.id === h)?.id ?? "home") as Page };
 };
 
 function useLatestRelease() {
@@ -62,7 +67,8 @@ function Logo() {
   );
 }
 
-function Nav({ page, go }: { page: Page; go: (p: Page) => void }) {
+function Nav({ page, go }: { page: Page; go: (p: Page, param?: string) => void }) {
+  const { cart } = useCart();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -76,10 +82,11 @@ function Nav({ page, go }: { page: Page; go: (p: Page) => void }) {
         <a href="#/home" onClick={() => { go("home"); setOpen(false); }}><Logo /></a>
         <nav className={`links${open ? " open" : ""}`}>
           {PAGES.map((p) => (
-            <a key={p.id} href={`#/${p.id}`} className={page === p.id ? "on" : ""}
+            <a key={p.id} href={`#/${p.id}`} className={page === p.id || (p.id === "store" && ["item", "cart", "checkout", "success", "orders"].includes(page)) ? "on" : ""}
                onClick={() => { go(p.id); setOpen(false); }}>{p.label}</a>
           ))}
         </nav>
+        <a className="cartbtn" href="#/cart" onClick={() => { go("cart"); setOpen(false); }} aria-label="Cart">🛒{cart.length > 0 && <b>{cart.length}</b>}</a>
         <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button>
       </div>
     </header>
@@ -339,41 +346,47 @@ function Developers() {
   );
 }
 
-function Store() {
+function Store({ go }: { go: (p: Page, param?: string) => void }) {
   return (
     <section className="wrap section page">
       <div className="eyebrow">Blanc Store</div>
       <h1 className="h1">Cosmetics that <span className="grad">move</span></h1>
-      <p className="lead">Animated capes, wings, head gear, chest pieces, skins and emotes. Tap anything to try it on, and hover a card to see it move.</p>
-      <div className="notice"><b>Preview.</b> Buying and in-game support open when the Store launches. Heart your favourites to save a wishlist on this device.</div>
-      <StoreStudio />
+      <p className="lead">Skins, animated capes, wings, hats, chest pieces, hand items, back items, pets and emotes. Try anything on, open it for details, then buy.</p>
+      <div className="notice">Pay securely, get a <b>10-word code</b>, and enter it in Blanc Launcher to unlock your items. <a href="#/orders" onClick={() => go("orders")}>My orders</a></div>
+      <StoreStudio go={go} />
       <AdSlot />
     </section>
   );
 }
 
-export default function App() {
-  const [page, setPage] = useState<Page>(pageFromHash());
+function Shell() {
+  const [route, setRoute] = useState(pageFromHash());
+  const page = route.page;
   useEffect(() => {
-    const f = () => { setPage(pageFromHash()); window.scrollTo({ top: 0 }); };
+    const f = () => { setRoute(pageFromHash()); window.scrollTo({ top: 0 }); };
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
-  useEffect(() => { document.title = page === "home" ? "Blanc Studios — Built different" : `${PAGES.find((p) => p.id === page)!.label} · Blanc Studios`; }, [page]);
-  const go = (p: Page) => { window.location.hash = `#/${p}`; setPage(p); };
+  useEffect(() => { document.title = page === "home" ? "Blanc Studios — Built different" : `${PAGES.find((p) => p.id === page)?.label ?? "Store"} · Blanc Studios`; }, [page]);
+  const go = (p: Page, param?: string) => { window.location.hash = `#/${p}${param ? "/" + param : ""}`; };
   return (
     <>
       <ScrollProgress />
       <div className="bg"><Starfield /><div className="glow g1" /><div className="glow g2" /></div>
       <Nav page={page} go={go} />
-      <main key={page} className="pagefade">
+      <main key={page + (route.param ?? "")} className="pagefade">
         {page === "home" && <Home go={go} />}
         {page === "download" && <Download />}
         {page === "features" && <Features />}
         {page === "faq" && <Faq />}
         {page === "about" && <About />}
         {page === "developers" && <Developers />}
-        {page === "store" && <Store />}
+        {page === "store" && <Store go={go} />}
+        {page === "item" && <ItemPage id={route.param ?? ""} go={go} />}
+        {page === "cart" && <CartPage go={go} />}
+        {page === "checkout" && <CheckoutPage go={go} />}
+        {page === "success" && <SuccessPage id={route.param ?? ""} go={go} />}
+        {page === "orders" && <OrdersPage go={go} />}
       </main>
       <footer className="foot">
         <div className="wrap foot-in">
@@ -384,4 +397,8 @@ export default function App() {
       </footer>
     </>
   );
+}
+
+export default function App() {
+  return <CartProvider><Shell /></CartProvider>;
 }
