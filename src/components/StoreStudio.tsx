@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Avatar from "./Avatar";
 import { ProductCard } from "../pages/StorePages";
 import { CATS, ITEMS, SLOT_OF, byCat, findItem, type Cat, type Item, type Loadout, type SlotKey } from "../store/catalog";
@@ -14,6 +14,8 @@ export default function StoreStudio({ go }: { go: (p: Page, param?: string) => v
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("featured");
   const [L, setL] = useState<Loadout>({ skin: "ronin", cape: "aurora", back: true });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const tryOn = (i: Item) => { equip(i); if (window.innerWidth < 900) stageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   const equip = (i: Item) => {
     setL((cur) => {
@@ -40,7 +42,7 @@ export default function StoreStudio({ go }: { go: (p: Page, param?: string) => v
 
   return (
     <div className="studio">
-      <div className="stage">
+      <div className="stage" ref={stageRef}>
         <div className="stage-view"><Avatar L={L} live className="stage-canvas" /></div>
         <div className="stage-tools">
           <button className="chip" onClick={() => setL({ ...L, back: !L.back })}>{L.back ? "Back view" : "Front view"} ⟲</button>
@@ -69,7 +71,7 @@ export default function StoreStudio({ go }: { go: (p: Page, param?: string) => v
         </div>
         <p className="muted small">{list.length} item{list.length === 1 ? "" : "s"}</p>
         <div className="items">
-          {list.map((i) => <ProductCard key={i.id} item={i} go={go} onTry={() => equip(i)} />)}
+          {list.map((i) => <ProductCard key={i.id} item={i} go={go} onTry={() => tryOn(i)} />)}
         </div>
       </div>
     </div>

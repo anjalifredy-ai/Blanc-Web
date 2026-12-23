@@ -85,7 +85,7 @@ export function ItemPage({ id, go }: { id: string; go: Go }) {
           </table>
         </div>
 
-        <aside className="buybox">
+        <aside className="buybox bar">
           <Price n={price} />
           <p className="deliv">⚡ <b>Instant delivery.</b> After payment you get a 10-word code. Enter it in Blanc Launcher to unlock this item.</p>
           {own ? <div className="owned">✓ You own this item</div> : (

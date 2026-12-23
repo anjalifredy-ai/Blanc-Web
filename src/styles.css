@@ -241,3 +241,40 @@ a{color:#a5b4fc;text-decoration:none}
 .success{width:72px;height:72px;border-radius:50%;background:var(--g);color:#04210f;font:700 38px "Space Grotesk";display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 0 40px rgba(30,215,96,.5)}
 .order{margin-bottom:14px}.order h3{margin:4px 0 0}
 @media(max-width:980px){.pdp{grid-template-columns:1fr}.buybox{position:static}.cartgrid{grid-template-columns:1fr}.pdp-gallery{grid-template-columns:1fr}.pdp-thumbs{grid-template-columns:repeat(3,72px);order:2}}
+
+/* ---------- mobile fit ---------- */
+@media(max-width:640px){
+  .wrap{width:calc(100% - 24px)}
+  .section{padding:36px 0}.page{padding-top:28px}
+  .hero2{padding:28px 0 12px;gap:24px}.hero2 h1{font-size:clamp(34px,11vw,48px)}
+  .cta.left{flex-direction:column}.cta.left .btn{width:100%}
+  .trust{gap:10px;font-size:13px}
+  .stats{grid-template-columns:repeat(2,1fr);margin-top:28px}.stats b{font-size:24px}
+  .mock-rail{width:42px}.mock-acct{display:none}.mock-top{overflow:hidden}.mock-top button{padding:7px 6px}
+  .mock-launch{padding:10px 12px;font-size:11px}.mock-text b{font-size:16px}
+  .nav-in{height:60px}.logo-text{font-size:17px}.cartbtn{margin-left:auto}
+  .links{top:60px}
+  /* store */
+  .studio{gap:14px}
+  .stage{padding:10px;border-radius:18px}.stage-view{height:260px}
+  .slots{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}.slots::-webkit-scrollbar{display:none}.slot{min-width:96px}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
+  .cats button{flex-direction:column;gap:2px;padding:10px 4px;font-size:12px;justify-content:center;text-align:center}.cats button span{font-size:20px}
+  .items{grid-template-columns:repeat(2,1fr);gap:10px}
+  .item-canvas{height:150px}.item-info{padding:8px 10px}.item-info b{font-size:14px}.item-info small{font-size:11px}
+  .pcard .price{font-size:18px}.pcard-actions{padding:0 10px 10px;flex-wrap:wrap}.pcard-actions .btn{width:100%}.pcard-actions .chip{width:100%;text-align:center}
+  .search{min-width:0}.sortsel{width:100%}
+  /* product page */
+  .pdp{gap:14px;padding-bottom:96px}
+  .pdp-canvas{height:340px}.pdp-gallery{gap:10px}.pdp-thumbs{grid-template-columns:repeat(3,1fr)}.pdp-thumbs .thumb{height:64px}
+  .buybox.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:18px 18px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));grid-template-columns:auto 1fr 1fr;align-items:center;gap:8px;background:rgba(14,16,25,.97);backdrop-filter:blur(12px)}
+  .buybox.bar .deliv,.buybox.bar .secure{display:none}
+  .buybox.bar .btn{padding:12px 8px;font-size:14px;margin:0}.buybox.bar .owned{grid-column:2 / 4}
+  .buybox.bar .price{font-size:22px}
+  /* cart & checkout */
+  .cartrow{grid-template-columns:64px 1fr auto;gap:10px;padding:8px}.cart-ico,.cart-ico .thumb{height:64px}
+  .price{font-size:22px}
+  .words{grid-template-columns:repeat(2,1fr)}.words span{font-size:14px;padding:9px 10px}
+  .notice{font-size:13px}
+  .foot-links{gap:12px}
+}
