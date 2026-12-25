@@ -6,16 +6,24 @@ import { drawCape, drawWings, drawHead, drawChest, drawHand, drawPack, drawPet, 
 type Ctx = CanvasRenderingContext2D;
 const hash = (n: number) => { const x = Math.sin(n * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 
-interface Pose { lArmX: number; rArmX: number; lArmZ: number; rArmZ: number; lLeg: number; rLeg: number; lift: number; spin: number; sway: number; headX: number; headY: number; scale: number }
+interface Pose { lArmX: number; rArmX: number; lArmZ: number; rArmZ: number; lLeg: number; rLeg: number; lift: number; spin: number; sway: number; headX: number; headY: number; scale: number; flip: number }
 
 function poseFor(e: string | undefined, t: number): Pose {
-  const p: Pose = { lArmX: Math.sin(t * 1.5) * 0.05, rArmX: -Math.sin(t * 1.5) * 0.05, lArmZ: 0.06, rArmZ: -0.06, lLeg: 0, rLeg: 0, lift: 0, spin: 0, sway: 0, headX: Math.sin(t * 1.2) * 0.03, headY: Math.sin(t * 0.8) * 0.08, scale: 1 };
+  const p: Pose = { lArmX: Math.sin(t * 1.5) * 0.05, rArmX: -Math.sin(t * 1.5) * 0.05, lArmZ: 0.06, rArmZ: -0.06, lLeg: 0, rLeg: 0, lift: 0, spin: 0, sway: 0, headX: Math.sin(t * 1.2) * 0.03, headY: Math.sin(t * 0.8) * 0.08, scale: 1, flip: 0 };
   switch (e) {
     case "wave": p.rArmZ = -2.7; p.rArmX = Math.sin(t * 9) * 0.45; p.headY = 0.2; break;
     case "dance": { const b = Math.sin(t * 6); p.lift = Math.abs(b) * 1.6; p.lArmZ = 2.4 + Math.sin(t * 6) * 0.4; p.rArmZ = -2.4 + Math.sin(t * 6 + Math.PI) * 0.4; p.lArmX = Math.sin(t * 3) * 0.6; p.rArmX = -Math.sin(t * 3) * 0.6; p.lLeg = b * 0.5; p.rLeg = -b * 0.5; p.sway = b * 0.1; p.headY = b * 0.3; p.spin = Math.sin(t * 1.5) * 0.6; break; }
     case "spin": p.spin = t * 5; p.lArmZ = 1.45; p.rArmZ = -1.45; p.lift = 0.6; break;
     case "flex": { const f = 1 + Math.sin(t * 5) * 0.04; p.lArmZ = 1.9; p.rArmZ = -1.9; p.lArmX = -0.2; p.rArmX = -0.2; p.lLeg = -0.12; p.rLeg = 0.12; p.scale = f; p.headX = -0.1; break; }
     case "float": p.lift = 6 + Math.sin(t * 2) * 1.2; p.lArmZ = 0.7; p.rArmZ = -0.7; p.lLeg = 0.15; p.rLeg = -0.1; p.spin = Math.sin(t * 0.9) * 0.9; p.headX = 0.1; break;
+    case "headbang": { const b = Math.sin(t * 10); p.headX = b * 0.6; p.lift = Math.abs(b) * 0.5; p.lArmZ = 0.5; p.rArmZ = -0.5; p.lArmX = -0.4 + b * 0.3; p.rArmX = -0.4 - b * 0.3; p.lLeg = 0.1; p.rLeg = -0.1; break; }
+    case "backflip": { const ph = (t % 1.3) / 1.3; p.flip = -ph * Math.PI * 2; p.lift = Math.sin(ph * Math.PI) * 11; p.lArmZ = 2.6; p.rArmZ = -2.6; p.lLeg = -0.3; p.rLeg = 0.3; p.headY = 0; break; }
+    case "e_robot": { const st = (a: number) => Math.round(Math.sin(a) * 2) / 2; p.lArmX = st(t * 3) * 1.1; p.rArmX = -st(t * 3) * 1.1; p.lArmZ = 0.1; p.rArmZ = -0.1; p.lLeg = st(t * 3) * 0.5; p.rLeg = -st(t * 3) * 0.5; p.headY = st(t * 1.5) * 0.8; p.spin = Math.round(t * 1.2) * 0.8; break; }
+    case "superman": p.flip = -1.35; p.lift = 5 + Math.sin(t * 2) * 1.2; p.lArmX = -3.1; p.rArmX = -3.1; p.lArmZ = 0.12; p.rArmZ = -0.12; p.lLeg = 0.15; p.rLeg = -0.1; p.headX = 1.2; p.spin = Math.sin(t * 0.8) * 0.5; break;
+    case "bow": { const k = 0.5 - 0.5 * Math.cos(t * 1.6); p.flip = 0.95 * k; p.headX = 0.2 * k; p.lArmX = 0.3 * k; p.rArmX = 0.3 * k; break; }
+    case "kick": { const k = Math.max(0, Math.sin(t * 5)); p.rLeg = -1.5 * k; p.lift = k * 1.2; p.lArmZ = 1.1; p.rArmZ = -1.1; p.lArmX = 0.3; p.rArmX = -0.8 * k; p.sway = 0; break; }
+    case "moonwalk": { p.sway = Math.sin(t * 2) * 3; p.lLeg = Math.sin(t * 8) * 0.6; p.rLeg = -Math.sin(t * 8) * 0.6; p.lArmX = -0.6; p.rArmX = 0.6; p.lArmZ = 0.3; p.rArmZ = -0.3; p.headY = -0.3; break; }
+    case "floss": { const b = Math.sin(t * 7); p.sway = b * 2; p.lArmX = -1.1 * b; p.rArmX = -1.1 * b; p.lArmZ = 0.2; p.rArmZ = -0.2; p.lLeg = b * 0.2; p.rLeg = b * 0.2; p.lift = 0.3; break; }
     case "victory": { const j = Math.abs(Math.sin(t * 4)); p.lift = j * 7; p.lArmZ = 2.9; p.rArmZ = -2.9; p.lLeg = -j * 0.5; p.rLeg = j * 0.5; p.headX = -0.2; break; }
   }
   return p;
@@ -50,7 +58,7 @@ export function drawAvatar(c: Ctx, w: number, h: number, t: number, L: Loadout, 
   c.fillStyle = gg; c.beginPath(); c.ellipse(g0[0], g0[1], 11 * sc, 11 * sc * Math.sin(0.16 + 0.05), 0, 0, Math.PI * 2); c.fill();
   if (L.emote === "float") { const ring: V3[] = []; for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2; ring.push([Math.cos(a) * (6 + Math.sin(t * 3)), 0, Math.sin(a) * (6 + Math.sin(t * 3))]); } s.poly(ring, { stroke: "#37f2ff", width: 1.1, glow: "#37f2ff", alpha: 0.7, z: -50 }); }
 
-  const root: M = chain(T(pose.sway, pose.lift, 0), SC(pose.scale, pose.scale, pose.scale));
+  const root: M = chain(T(pose.sway, pose.lift, 0), T(0, 16, 0), RX(pose.flip), T(0, -16, 0), SC(pose.scale, pose.scale, pose.scale));
   const torso = root;
   const headM = chain(root, T(0, 24, 0), RY(pose.headY), RX(pose.headX));
   const armP = (sd: number, ax: number, az: number): M => chain(root, T(sd * 6, 22, 0), RZ(az), RX(ax));

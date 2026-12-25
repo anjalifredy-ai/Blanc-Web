@@ -145,7 +145,13 @@ const cache = new Map<string, HTMLCanvasElement>();
 export function mkCanvas(w: number, h: number): HTMLCanvasElement { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 export const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+let pc: CanvasRenderingContext2D | null = null;
 export function parse(hex: string): [number, number, number] {
+  if (!hex.startsWith("#")) {
+    pc ??= mkCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
+    pc.clearRect(0, 0, 1, 1); pc.fillStyle = hex; pc.fillRect(0, 0, 1, 1);
+    const d = pc.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]];
+  }
   const h = hex.replace("#", ""); const f = h.length === 3 ? h.split("").map((x) => x + x).join("") : h;
   return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)];
 }
