@@ -283,6 +283,65 @@ function Features() {
   );
 }
 
+const CLOUD = "https://xsqdjnbjzlcxzbgruutt.supabase.co";
+const CLOUD_KEY = "sb_publishable_UXFNH-BRJeojOlm4ZWTb3g_x_EE2EAc";
+async function cloud(fn: string, body: object): Promise<string | null> {
+  try {
+    const r = await fetch(`${CLOUD}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: CLOUD_KEY, Authorization: `Bearer ${CLOUD_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) return null;
+    const t = (await r.text()).trim();
+    return t === "null" ? null : t;
+  } catch { return null; }
+}
+
+function Multiplayer() {
+  const [code, setCode] = useState("");
+  const [res, setRes] = useState<"idle" | "busy" | "online" | "none">("idle");
+  const [addr, setAddr] = useState("");
+  const [list, setList] = useState<{ name: string; address: string }[]>([]);
+  useEffect(() => { cloud("blanc_list", {}).then((t) => { try { setList(t ? JSON.parse(t) : []); } catch { setList([]); } }); }, []);
+  const check = async () => {
+    const c = code.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (c.length < 3) return;
+    setRes("busy");
+    const t = await cloud("blanc_resolve", { p_name: c });
+    const a = t ? t.replace(/^"|"$/g, "") : "";
+    if (a) { setAddr(a); setRes("online"); } else setRes("none");
+  };
+  return (
+    <section className="wrap section page narrow">
+      <h1 className="h1">Multiplayer</h1>
+      <p className="lead">Host your world and your friends join with a 5-letter room code, e.g. <b>RX57T</b>. No server, no port forwarding. Minecraft 1.21.11 with the Blanc Client mod.</p>
+      <div className="card" style={{ padding: 20, margin: "18px 0" }}>
+        <h3>How it works</h3>
+        <ol style={{ lineHeight: 1.8 }}>
+          <li>Install Blanc Launcher and start Minecraft 1.21.11 (Fabric).</li>
+          <li>Open a world, press the Blanc icon (top-left on the title and pause screens) and choose <b>Host World</b>.</li>
+          <li>Share the room code. Friends press the icon, type the code and press <b>Join World</b>.</li>
+          <li>Your world keeps the same code every time you host it again.</li>
+        </ol>
+      </div>
+      <div className="card" style={{ padding: 20, margin: "18px 0" }}>
+        <h3>Check a room code</h3>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "10px 0" }}>
+          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="RX57T" maxLength={24} style={{ flex: 1, minWidth: 140, padding: 12, borderRadius: 12, border: "1px solid #2b3047", background: "#12151f", color: "#fff", font: "600 18px Inter", letterSpacing: 3 }} />
+          <button className="btn primary" onClick={check}>{res === "busy" ? "Checking..." : "Check"}</button>
+        </div>
+        {res === "online" && <p>✅ Room is online: <code>{addr}</code></p>}
+        {res === "none" && <p>❌ Not found. The host may be offline or the code is wrong.</p>}
+      </div>
+      {list.length > 0 && (
+        <div className="card" style={{ padding: 20, margin: "18px 0" }}>
+          <h3>Public servers online</h3>
+          {list.map((s) => <p key={s.name}><b>{s.name}</b> <code>{s.address}</code></p>)}
+        </div>
+      )}
+      <button className="btn primary" onClick={() => go("download")}>Download Blanc Launcher</button>
+      <AdSlot />
+    </section>
+  );
+}
+
 function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
@@ -379,6 +438,7 @@ function Shell() {
         {page === "download" && <Download />}
         {page === "features" && <Features />}
         {page === "faq" && <Faq />}
+        {page === "multiplayer" && <Multiplayer />}
         {page === "about" && <About />}
         {page === "developers" && <Developers />}
         {page === "store" && <Store go={go} />}
