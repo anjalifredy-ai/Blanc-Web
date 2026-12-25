@@ -336,7 +336,7 @@ function Multiplayer() {
           {list.map((s) => <p key={s.name}><b>{s.name}</b> <code>{s.address}</code></p>)}
         </div>
       )}
-      <button className="btn primary" onClick={() => go("download")}>Download Blanc Launcher</button>
+      <button className="btn primary" onClick={() => { window.location.hash = "#/download"; }}>Download Blanc Launcher</button>
       <AdSlot />
     </section>
   );
