@@ -14,7 +14,7 @@ import { BENTO, DEVS, FAQ, FEATURES, GITHUB_URL, PAGES, RELEASES_URL, REPO, REND
 
 type Release = { tag: string; date: string; apk?: string; notes: string };
 
-const EXTRA: Page[] = ["item", "cart", "checkout", "success", "orders"];
+const EXTRA: Page[] = ["item", "cart", "checkout", "success", "orders", "multiplayer"];
 const pageFromHash = (): { page: Page; param?: string } => {
   const [h, ...rest] = window.location.hash.replace("#/", "").replace("#", "").split("/");
   const param = rest.join("/") || undefined;
@@ -294,20 +294,24 @@ async function cloud(fn: string, body: object): Promise<string | null> {
   } catch { return null; }
 }
 
-function Multiplayer() {
-  const [code, setCode] = useState("");
+function Multiplayer({ initial }: { initial?: string }) {
+  const [code, setCode] = useState((initial ?? "").toUpperCase());
   const [res, setRes] = useState<"idle" | "busy" | "online" | "none">("idle");
   const [addr, setAddr] = useState("");
   const [list, setList] = useState<{ name: string; address: string }[]>([]);
   useEffect(() => { cloud("blanc_list", {}).then((t) => { try { setList(t ? JSON.parse(t) : []); } catch { setList([]); } }); }, []);
-  const check = async () => {
+  const [copied, setCopied] = useState("");
+  const copy = (t: string) => { try { void navigator.clipboard.writeText(t); setCopied(t); setTimeout(() => setCopied(""), 1500); } catch { /* ignore */ } };
+  const check = async (quiet = false) => {
     const c = code.toLowerCase().replace(/[^a-z0-9]/g, "");
     if (c.length < 3) return;
-    setRes("busy");
+    if (!quiet) setRes("busy");
     const t = await cloud("blanc_resolve", { p_name: c });
     const a = t ? t.replace(/^"|"$/g, "") : "";
     if (a) { setAddr(a); setRes("online"); } else setRes("none");
   };
+  useEffect(() => { if (initial) void check(); /* eslint-disable-next-line */ }, []);
+  useEffect(() => { if (res !== "online") return; const id = setInterval(() => void check(true), 20000); return () => clearInterval(id); /* eslint-disable-next-line */ }, [res, code]);
   return (
     <section className="wrap section page narrow">
       <h1 className="h1">Multiplayer</h1>
@@ -325,9 +329,18 @@ function Multiplayer() {
         <h3>Check a room code</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "10px 0" }}>
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="RX57T" maxLength={24} style={{ flex: 1, minWidth: 140, padding: 12, borderRadius: 12, border: "1px solid #2b3047", background: "#12151f", color: "#fff", font: "600 18px Inter", letterSpacing: 3 }} />
-          <button className="btn primary" onClick={check}>{res === "busy" ? "Checking..." : "Check"}</button>
+          <button className="btn primary" onClick={() => void check()}>{res === "busy" ? "Checking..." : "Check"}</button>
         </div>
-        {res === "online" && <p>✅ Room is online: <code>{addr}</code></p>}
+        {res === "online" && (
+          <div>
+            <p>✅ Room is online (updates every 20 s): <code>{addr}</code></p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button className="btn" onClick={() => copy(addr)}>{copied === addr ? "Copied!" : "Copy address"}</button>
+              <button className="btn" onClick={() => copy(`${window.location.origin}/#/multiplayer/${code}`)}>{copied.includes("#/multiplayer") ? "Copied!" : "Copy invite link"}</button>
+            </div>
+            <p style={{ opacity: 0.75, marginTop: 8 }}>In Minecraft: Blanc icon → Join World → type <b>{code}</b>. Or add <code>{addr}</code> as a normal server.</p>
+          </div>
+        )}
         {res === "none" && <p>❌ Not found. The host may be offline or the code is wrong.</p>}
       </div>
       {list.length > 0 && (
@@ -438,7 +451,7 @@ function Shell() {
         {page === "download" && <Download />}
         {page === "features" && <Features />}
         {page === "faq" && <Faq />}
-        {page === "multiplayer" && <Multiplayer />}
+        {page === "multiplayer" && <Multiplayer initial={route.param} />}
         {page === "about" && <About />}
         {page === "developers" && <Developers />}
         {page === "store" && <Store go={go} />}
