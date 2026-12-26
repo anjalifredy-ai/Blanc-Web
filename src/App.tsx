@@ -9,12 +9,13 @@ import BotDemo from "./components/BotDemo";
 import ModMock from "./components/ModMock";
 import StoreStudio from "./components/StoreStudio";
 import { CartPage, CheckoutPage, ItemPage, OrdersPage, SuccessPage } from "./pages/StorePages";
+import Panel from "./pages/Panel";
 import { CartProvider, useCart } from "./store/cart";
 import { BENTO, DEVS, FAQ, FEATURES, GITHUB_URL, PAGES, RELEASES_URL, REPO, RENDERERS, ROADMAP, type Page } from "./data";
 
 type Release = { tag: string; date: string; apk?: string; notes: string };
 
-const EXTRA: Page[] = ["item", "cart", "checkout", "success", "orders", "hosting"];
+const EXTRA: Page[] = ["item", "cart", "checkout", "success", "orders", "hosting", "panel"];
 const pageFromHash = (): { page: Page; param?: string } => {
   const [h, ...rest] = window.location.hash.replace("#/", "").replace("#", "").split("/");
   const param = rest.join("/") || undefined;
@@ -343,6 +344,14 @@ function Hosting({ initial }: { initial?: string }) {
         </ul>
       </div>
       <div className="card" style={{ padding: 20, margin: "18px 0" }}>
+        <h3>Website panel</h3>
+        <p style={{ opacity: 0.8 }}>Create and control the servers on your phone from here: pick Paper, Purpur, Fabric, Forge and more, choose any version, open the console, change settings, switch online mode on or off and set a logo. In Blanc Launcher open <b>Host</b>, switch on <b>Website panel</b>, copy the link and open it. Keep that link private.</p>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "10px 0" }}>
+          <input id="pk" placeholder="Paste your panel link" style={{ flex: 1, minWidth: 200, padding: 12, borderRadius: 12, border: "1px solid #2b3047", background: "#12151f", color: "#fff" }} />
+          <button className="btn primary" onClick={() => { const v = (document.getElementById("pk") as HTMLInputElement).value.trim().split("/").pop() ?? ""; if (v.length >= 20) window.location.hash = "#/panel/" + v; }}>Open panel</button>
+        </div>
+      </div>
+      <div className="card" style={{ padding: 20, margin: "18px 0" }}>
         <h3>Check a room code or name.blanc</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "10px 0" }}>
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="RX57T" maxLength={24} style={{ flex: 1, minWidth: 140, padding: 12, borderRadius: 12, border: "1px solid #2b3047", background: "#12151f", color: "#fff", font: "600 18px Inter", letterSpacing: 3 }} />
@@ -469,6 +478,7 @@ function Shell() {
         {page === "features" && <Features />}
         {page === "faq" && <Faq />}
         {page === "hosting" && <Hosting initial={route.param} />}
+        {page === "panel" && <Panel pkey={route.param ?? ""} />}
         {page === "about" && <About />}
         {page === "developers" && <Developers />}
         {page === "store" && <Store go={go} />}
