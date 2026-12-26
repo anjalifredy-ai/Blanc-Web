@@ -2,12 +2,12 @@ export const REPO = "anjalifredy-ai/Blanc-Launcher";
 export const RELEASES_URL = `https://github.com/${REPO}/releases`;
 export const GITHUB_URL = `https://github.com/${REPO}`;
 
-export type Page = "home" | "download" | "features" | "faq" | "about" | "developers" | "store" | "item" | "cart" | "checkout" | "success" | "orders" | "multiplayer";
+export type Page = "home" | "download" | "features" | "faq" | "about" | "developers" | "store" | "item" | "cart" | "checkout" | "success" | "orders" | "hosting";
 export const PAGES: { id: Page; label: string }[] = [
   { id: "home", label: "Home" },
   { id: "download", label: "Download" },
   { id: "features", label: "Features" },
-  { id: "multiplayer", label: "Multiplayer" },
+  { id: "hosting", label: "Hosting" },
   { id: "faq", label: "FAQ" },
   { id: "about", label: "About" },
   { id: "developers", label: "Developers" },

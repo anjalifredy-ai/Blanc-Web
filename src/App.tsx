@@ -14,7 +14,7 @@ import { BENTO, DEVS, FAQ, FEATURES, GITHUB_URL, PAGES, RELEASES_URL, REPO, REND
 
 type Release = { tag: string; date: string; apk?: string; notes: string };
 
-const EXTRA: Page[] = ["item", "cart", "checkout", "success", "orders", "multiplayer"];
+const EXTRA: Page[] = ["item", "cart", "checkout", "success", "orders", "hosting"];
 const pageFromHash = (): { page: Page; param?: string } => {
   const [h, ...rest] = window.location.hash.replace("#/", "").replace("#", "").split("/");
   const param = rest.join("/") || undefined;
@@ -294,7 +294,7 @@ async function cloud(fn: string, body: object): Promise<string | null> {
   } catch { return null; }
 }
 
-function Multiplayer({ initial }: { initial?: string }) {
+function Hosting({ initial }: { initial?: string }) {
   const [code, setCode] = useState((initial ?? "").toUpperCase());
   const [res, setRes] = useState<"idle" | "busy" | "online" | "none">("idle");
   const [addr, setAddr] = useState("");
@@ -303,7 +303,7 @@ function Multiplayer({ initial }: { initial?: string }) {
   const [copied, setCopied] = useState("");
   const copy = (t: string) => { try { void navigator.clipboard.writeText(t); setCopied(t); setTimeout(() => setCopied(""), 1500); } catch { /* ignore */ } };
   const check = async (quiet = false) => {
-    const c = code.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const c = code.toLowerCase().replace(/\.blanc$/, "").replace(/[^a-z0-9-]/g, "");
     if (c.length < 3) return;
     if (!quiet) setRes("busy");
     const t = await cloud("blanc_resolve", { p_name: c });
@@ -314,19 +314,36 @@ function Multiplayer({ initial }: { initial?: string }) {
   useEffect(() => { if (res !== "online") return; const id = setInterval(() => void check(true), 20000); return () => clearInterval(id); /* eslint-disable-next-line */ }, [res, code]);
   return (
     <section className="wrap section page narrow">
-      <h1 className="h1">Multiplayer</h1>
-      <p className="lead">Host your world and your friends join with a 5-letter room code, e.g. <b>RX57T</b>. No server, no port forwarding. Minecraft 1.21.11 with the Blanc Client mod.</p>
+      <h1 className="h1">Server hosting, from your phone</h1>
+      <p className="lead">Run a real Minecraft server on your Android phone with Blanc Launcher. No PC, no VPS, no port forwarding. Friends join with a public address or a stable <b>name.blanc</b>.</p>
       <div className="card" style={{ padding: 20, margin: "18px 0" }}>
-        <h3>How it works</h3>
-        <ol style={{ lineHeight: 1.8 }}>
-          <li>Install Blanc Launcher and start Minecraft 1.21.11 (Fabric).</li>
-          <li>Open a world, press the Blanc icon (top-left on the title and pause screens) and choose <b>Host World</b>.</li>
-          <li>Share the room code. Friends press the icon, type the code and press <b>Join World</b>.</li>
-          <li>Your world keeps the same code every time you host it again.</li>
-        </ol>
+        <h3>Server software</h3>
+        <p style={{ lineHeight: 1.9 }}>
+          {["Vanilla", "Paper", "Purpur", "Fabric", "Quilt", "Forge", "NeoForge"].map((s) => <span key={s} className="chip" style={{ display: "inline-block", margin: "3px 6px 3px 0", padding: "4px 12px", borderRadius: 99, border: "1px solid #2b3047", background: "#12151f" }}>{s}</span>)}
+        </p>
+        <p style={{ opacity: 0.8 }}>Paper and Purpur run Bukkit/Spigot plugins. Fabric, Quilt, Forge and NeoForge run mods. The launcher downloads the server for the Minecraft version you choose.</p>
       </div>
       <div className="card" style={{ padding: 20, margin: "18px 0" }}>
-        <h3>Check a room code</h3>
+        <h3>Public address, no setup</h3>
+        <ul style={{ lineHeight: 1.8 }}>
+          <li><b>e4mc tunnel:</b> built-in public address for your server, no account needed.</li>
+          <li><b>playit.gg and bore:</b> alternative tunnels if you prefer them.</li>
+          <li><b>name.blanc:</b> a stable name that always points at your server's newest address, even when the tunnel address changes.</li>
+          <li><b>Public list:</b> opt in and other Blanc players see your server on their Home.</li>
+        </ul>
+      </div>
+      <div className="card" style={{ padding: 20, margin: "18px 0" }}>
+        <h3>Built for phones</h3>
+        <ul style={{ lineHeight: 1.8 }}>
+          <li><b>Performance presets</b> that fit your phone's RAM and CPU.</li>
+          <li><b>Auto-sleep and fast wake:</b> the server rests when empty and wakes when someone joins.</li>
+          <li><b>Keep my world online:</b> open a world to LAN, leave the game, and the launcher keeps it running as a server with the same address (the phone must stay on and online).</li>
+          <li><b>Plugins and mods</b> from Modrinth, plus ViaVersion so friends on other versions can join.</li>
+          <li><b>Room codes</b> like <b>RX57T</b> with the Blanc Client mod (Minecraft 1.21.11).</li>
+        </ul>
+      </div>
+      <div className="card" style={{ padding: 20, margin: "18px 0" }}>
+        <h3>Check a room code or name.blanc</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "10px 0" }}>
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="RX57T" maxLength={24} style={{ flex: 1, minWidth: 140, padding: 12, borderRadius: 12, border: "1px solid #2b3047", background: "#12151f", color: "#fff", font: "600 18px Inter", letterSpacing: 3 }} />
           <button className="btn primary" onClick={() => void check()}>{res === "busy" ? "Checking..." : "Check"}</button>
@@ -336,7 +353,7 @@ function Multiplayer({ initial }: { initial?: string }) {
             <p>✅ Room is online (updates every 20 s): <code>{addr}</code></p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button className="btn" onClick={() => copy(addr)}>{copied === addr ? "Copied!" : "Copy address"}</button>
-              <button className="btn" onClick={() => copy(`${window.location.origin}/#/multiplayer/${code}`)}>{copied.includes("#/multiplayer") ? "Copied!" : "Copy invite link"}</button>
+              <button className="btn" onClick={() => copy(`${window.location.origin}/#/hosting/${code}`)}>{copied.includes("#/hosting") ? "Copied!" : "Copy invite link"}</button>
             </div>
             <p style={{ opacity: 0.75, marginTop: 8 }}>In Minecraft: Blanc icon → Join World → type <b>{code}</b>. Or add <code>{addr}</code> as a normal server.</p>
           </div>
@@ -451,7 +468,7 @@ function Shell() {
         {page === "download" && <Download />}
         {page === "features" && <Features />}
         {page === "faq" && <Faq />}
-        {page === "multiplayer" && <Multiplayer initial={route.param} />}
+        {page === "hosting" && <Hosting initial={route.param} />}
         {page === "about" && <About />}
         {page === "developers" && <Developers />}
         {page === "store" && <Store go={go} />}
